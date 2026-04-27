@@ -1,0 +1,65 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: rthalley/dnspython
+- Local repo: /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_goldeneye_l3ik6gxj/repo  (read & edit files here)
+- Docker container: bugbash-96841f67  (test here, repo mounted at /repo)
+
+## Problem Statement
+## DNS zone data looks different after upgrading dnspython
+
+Hi, I just upgraded dnspython to the latest version and a bunch of things in my project broke. I'm not sure what happened but it seems like something changed with how DNS records are displayed or parsed.
+
+### What I'm seeing
+
+1. **Domain names in SOA and NS records lost their trailing dots.** We have a bunch of zone files that we parse and then dump back out, and the output used to have fully qualified names with dots at the end (like `ns1.example.`), but now they come out without the trailing dot (like `ns1.example`). This is messing up our config generation pipeline because downstream tools expect the FQDN format. Our CI is failing because the generated configs don't match what's expected.
+
+2. **Zone record replacement seems broken.** We have code that loads a zone, replaces some record sets, and then verifies the replacement worked. After upgrading, the replacements seem to go through but when we read the data back, we're getting a different object than what we put in. It's like the zone is making copies of our data behind our backs? Our tests that check whether the replaced data is the same object we provided are all failing now.
+
+3. **Some SVCB/HTTPS record parsing is broken too.** We have a few service binding records that were parsing fine before but now throw some kind of syntax error during parsing.
+
+### Environment
+
+- Python 3.11.4
+- Ubuntu 22.04
+- dnspython latest from git
+- We also recently updated our OpenSSL to 3.1 so maybe that's related?
+
+### What I've tried
+
+- Downgrading Python to 3.10 — same issue
+- Clearing pip cache and reinstalling — same issue
+- Checked if maybe it's a locale/encoding thing since the dot characters are disappearing, but `LANG=en_US.UTF-8` is set correctly
+
+I'm guessing maybe something changed with how the library handles character encoding or text serialization? Or maybe there's some new default behavior around name canonicalization? 
+
+This is blocking our deployment pipeline so any help would be appreciated. About 24 of our integration tests are failing across zone loading, record generation, and record comparison tests.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-96841f67 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_goldeneye_l3ik6gxj/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-96841f67 bash -c "cd /repo && python3 -m pytest tests/test_generate.py::GenerateTestCase::testGenerate1 tests/test_generate.py::GenerateTestCase::testGenerate2 tests/test_generate.py::GenerateTestCase::testGenerate3 tests/test_generate.py::GenerateTestCase::testGenerate4 tests/test_generate.py::GenerateTestCase::testGenerate6 tests/test_generate.py::GenerateTestCase::testGenerate7 tests/test_generate.py::GenerateTestCase::testGenerate8 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas2 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas3 tests/test_rdata.py::RdataTestCase::test_covered_repr tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_strict tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_unstrict tests/test_rdata.py::RdataTestCase::test_relative_vs_relative_compare_strict tests/test_rdata.py::RdataTestCase::test_unicode_idna2003_in_rdata tests/test_rdata.py::RdataTestCase::test_unicode_idna2008_in_rdata tests/test_svcb.py::SVCBTestCase::test_svcb_wire tests/test_transaction.py::test_zone_basic[Zone0] tests/test_transaction.py::test_zone_basic[Zone1] tests/test_transaction.py::test_zone_transaction_layer[Zone0] tests/test_transaction.py::test_zone_transaction_layer[Zone1] tests/test_zone.py::ZoneTestCase::testIterateAllRdatas tests/test_zone.py::ZoneTestCase::testNodeGetSetDel tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 tests/test_zone.py::ZoneTestCase::testReplaceRdataset2 -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_goldeneye_l3ik6gxj/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_goldeneye_l3ik6gxj/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-96841f67 bash -c "cd /repo && python3 -m pytest tests/test_generate.py::GenerateTestCase::testGenerate1 tests/test_generate.py::GenerateTestCase::testGenerate2 tests/test_generate.py::GenerateTestCase::testGenerate3 tests/test_generate.py::GenerateTestCase::testGenerate4 tests/test_generate.py::GenerateTestCase::testGenerate6 tests/test_generate.py::GenerateTestCase::testGenerate7 tests/test_generate.py::GenerateTestCase::testGenerate8 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas2 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas3 tests/test_rdata.py::RdataTestCase::test_covered_repr tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_strict tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_unstrict tests/test_rdata.py::RdataTestCase::test_relative_vs_relative_compare_strict tests/test_rdata.py::RdataTestCase::test_unicode_idna2003_in_rdata tests/test_rdata.py::RdataTestCase::test_unicode_idna2008_in_rdata tests/test_svcb.py::SVCBTestCase::test_svcb_wire tests/test_transaction.py::test_zone_basic[Zone0] tests/test_transaction.py::test_zone_basic[Zone1] tests/test_transaction.py::test_zone_transaction_layer[Zone0] tests/test_transaction.py::test_zone_transaction_layer[Zone1] tests/test_zone.py::ZoneTestCase::testIterateAllRdatas tests/test_zone.py::ZoneTestCase::testNodeGetSetDel tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 tests/test_zone.py::ZoneTestCase::testReplaceRdataset2 -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_goldeneye_l3ik6gxj/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
