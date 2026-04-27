@@ -894,16 +894,8 @@ def from_text(
     """
     if isinstance(tok, str):
         tok = dns.tokenizer.Tokenizer(tok, idna_codec=idna_codec)
-        # When parsing from a plain string (standalone use), default to
-        # dns.name.root so relative names behave consistently with
-        # dns.name.from_text().  We set relativize=False to avoid
-        # unintended relativization against root.
-        if origin is _USE_DEFAULT_ORIGIN:
-            origin = dns.name.root
-            relativize = False
-    else:
-        if origin is _USE_DEFAULT_ORIGIN:
-            origin = None
+    if origin is _USE_DEFAULT_ORIGIN:
+        origin = None
     if not isinstance(tok, dns.tokenizer.Tokenizer):
         raise ValueError("tok must be a string or a Tokenizer")
     rdclass = dns.rdataclass.RdataClass.make(rdclass)
