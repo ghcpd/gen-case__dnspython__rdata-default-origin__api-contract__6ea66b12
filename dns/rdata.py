@@ -848,14 +848,11 @@ def load_all_types(disable_dynamic_load=True):
         _dynamic_load_allowed = False
 
 
-_USE_DEFAULT_ORIGIN = object()
-
-
 def from_text(
     rdclass: dns.rdataclass.RdataClass | str,
     rdtype: dns.rdatatype.RdataType | str,
     tok: dns.tokenizer.Tokenizer | str,
-    origin: dns.name.Name | None = _USE_DEFAULT_ORIGIN,
+    origin: dns.name.Name | None = None,
     relativize: bool = True,
     relativize_to: dns.name.Name | None = None,
     idna_codec: dns.name.IDNACodec | None = None,
@@ -894,16 +891,6 @@ def from_text(
     """
     if isinstance(tok, str):
         tok = dns.tokenizer.Tokenizer(tok, idna_codec=idna_codec)
-        # When parsing from a plain string (standalone use), default to
-        # dns.name.root so relative names behave consistently with
-        # dns.name.from_text().  We set relativize=False to avoid
-        # unintended relativization against root.
-        if origin is _USE_DEFAULT_ORIGIN:
-            origin = dns.name.root
-            relativize = False
-    else:
-        if origin is _USE_DEFAULT_ORIGIN:
-            origin = None
     if not isinstance(tok, dns.tokenizer.Tokenizer):
         raise ValueError("tok must be a string or a Tokenizer")
     rdclass = dns.rdataclass.RdataClass.make(rdclass)
