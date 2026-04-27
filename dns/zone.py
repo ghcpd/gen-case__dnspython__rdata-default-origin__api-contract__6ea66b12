@@ -333,8 +333,8 @@ class Zone(dns.transaction.TransactionManager):
         """Look for an rdataset with the specified name and type in the zone,
         and return an rdataset encapsulating it.
 
-        The rdataset returned is immutable unless *create* is ``True``.
-        To modify zone contents, use a transaction or pass ``create=True``.
+        The rdataset returned is not a copy; changes to it will change
+        the zone.
 
         :param name: The name of the node to find.  The value may be a
             :py:class:`dns.name.Name` or a ``str``.  If absolute, the name
@@ -360,10 +360,7 @@ class Zone(dns.transaction.TransactionManager):
         rdtype = dns.rdatatype.RdataType.make(rdtype)
         covers = dns.rdatatype.RdataType.make(covers)
         node = self.find_node(name, create)
-        rdataset = node.find_rdataset(self.rdclass, rdtype, covers, create)
-        if create:
-            return rdataset
-        return dns.rdataset.ImmutableRdataset(rdataset)
+        return node.find_rdataset(self.rdclass, rdtype, covers, create)
 
     def get_rdataset(
         self,
