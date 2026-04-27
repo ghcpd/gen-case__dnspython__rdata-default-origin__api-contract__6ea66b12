@@ -1,0 +1,2320 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `08dcb5b7-f29a-455c-aad7-7d535dd298d9`  
+> - **Started:** 4/27/2026, 11:30:20 AM  
+> - **Duration:** 4m 33s  
+> - **Exported:** 4/27/2026, 11:34:54 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_9c8337f1.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_9c8337f1.txt.**
+
+/tmp/prompt_9c8337f1.txt
+
+<details>
+<summary>66 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: rthalley/dnspython
+7. - Local repo: /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo  (read & edit files here)
+8. - Docker container: bugbash-92ca2de7  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## DNS zone data looks different after upgrading dnspython
+12. 
+13. Hi, I just upgraded dnspython to the latest version and a bunch of things in my project broke. I'm not sure what happened but it seems like something changed with how DNS records are displayed or parsed.
+14. 
+15. ### What I'm seeing
+16. 
+17. 1. **Domain names in SOA and NS records lost their trailing dots.** We have a bunch of zone files that we parse and then dump back out, and the output used to have fully qualified names with dots at the end (like `ns1.example.`), but now they come out without the trailing dot (like `ns1.example`). This is messing up our config generation pipeline because downstream tools expect the FQDN format. Our CI is failing because the generated configs don't match what's expected.
+18. 
+19. 2. **Zone record replacement seems broken.** We have code that loads a zone, replaces some record sets, and then verifies the replacement worked. After upgrading, the replacements seem to go through but when we read the data back, we're getting a different object than what we put in. It's like the zone is making copies of our data behind our backs? Our tests that check whether the replaced data is the same object we provided are all failing now.
+20. 
+21. 3. **Some SVCB/HTTPS record parsing is broken too.** We have a few service binding records that were parsing fine before but now throw some kind of syntax error during parsing.
+22. 
+23. ### Environment
+24. 
+25. - Python 3.11.4
+26. - Ubuntu 22.04
+27. - dnspython latest from git
+28. - We also recently updated our OpenSSL to 3.1 so maybe that's related?
+29. 
+30. ### What I've tried
+31. 
+32. - Downgrading Python to 3.10 — same issue
+33. - Clearing pip cache and reinstalling — same issue
+34. - Checked if maybe it's a locale/encoding thing since the dot characters are disappearing, but `LANG=en_US.UTF-8` is set correctly
+35. 
+36. I'm guessing maybe something changed with how the library handles character encoding or text serialization? Or maybe there's some new default behavior around name canonicalization? 
+37. 
+38. This is blocking our deployment pipeline so any help would be appreciated. About 24 of our integration tests are failing across zone loading, record generation, and record comparison tests.
+39. 
+40. ## Setup (if needed)
+41. ```bash
+42. docker exec bugbash-92ca2de7 bash -c "cd /repo && pip install -e ."
+43. ```
+44. 
+45. ## Testing
+46. Files are bind-mounted — edits in /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo are immediately visible
+47. in the container. No sync step is needed.
+48. ```bash
+49. docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_generate.py::GenerateTestCase::testGenerate1 tests/test_generate.py::GenerateTestCase::testGenerate2 tests/test_generate.py::GenerateTestCase::testGenerate3 tests/test_generate.py::GenerateTestCase::testGenerate4 tests/test_generate.py::GenerateTestCase::testGenerate6 tests/test_generate.py::GenerateTestCase::testGenerate7 tests/test_generate.py::GenerateTestCase::testGenerate8 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas2 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas3 tests/test_rdata.py::RdataTestCase::test_covered_repr tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_strict tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_unstrict tests/test_rdata.py::RdataTestCase::test_relative_vs_relative_compare_strict tests/test_rdata.py::RdataTestCase::test_unicode_idna2003_in_rdata tests/test_rdata.py::RdataTestCase::test_unicode_idna2008_in_rdata tests/test_svcb.py::SVCBTestCase::test_svcb_wire tests/test_transaction.py::test_zone_basic[Zone0] tests/test_transaction.py::test_zone_basic[Zone1] tests/test_transaction.py::test_zone_transaction_layer[Zone0] tests/test_transaction.py::test_zone_transaction_layer[Zone1] tests/test_zone.py::ZoneTestCase::testIterateAllRdatas tests/test_zone.py::ZoneTestCase::testNodeGetSetDel tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 tests/test_zone.py::ZoneTestCase::testReplaceRdataset2 -xvs"
+50. ```
+51. 
+52. ## Workflow
+53. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo.
+54.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+55. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+56. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo.
+57. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+58.    docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_generate.py::GenerateTestCase::testGenerate1 tests/test_generate.py::GenerateTestCase::testGenerate2 tests/test_generate.py::GenerateTestCase::testGenerate3 tests/test_generate.py::GenerateTestCase::testGenerate4 tests/test_generate.py::GenerateTestCase::testGenerate6 tests/test_generate.py::GenerateTestCase::testGenerate7 tests/test_generate.py::GenerateTestCase::testGenerate8 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas2 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas3 tests/test_rdata.py::RdataTestCase::test_covered_repr tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_strict tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_unstrict tests/test_rdata.py::RdataTestCase::test_relative_vs_relative_compare_strict tests/test_rdata.py::RdataTestCase::test_unicode_idna2003_in_rdata tests/test_rdata.py::RdataTestCase::test_unicode_idna2008_in_rdata tests/test_svcb.py::SVCBTestCase::test_svcb_wire tests/test_transaction.py::test_zone_basic[Zone0] tests/test_transaction.py::test_zone_basic[Zone1] tests/test_transaction.py::test_zone_transaction_layer[Zone0] tests/test_transaction.py::test_zone_transaction_layer[Zone1] tests/test_zone.py::ZoneTestCase::testIterateAllRdatas tests/test_zone.py::ZoneTestCase::testNodeGetSetDel tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 tests/test_zone.py::ZoneTestCase::testReplaceRdataset2 -xvs"
+59. 5. **Iterate** until all tests pass.
+60. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo && git diff` to output the final patch.
+61. 
+62. IMPORTANT:
+63. - Only modify files necessary to fix the bug.
+64. - Do NOT refactor or change unrelated code.
+65. - Ensure ALL existing tests still pass.
+66.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `bash`
+
+**Check recent git history**
+
+$ cd /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo && git log --oneline -10
+
+```
+0b7fb61 (HEAD -> main) Buggy baseline (mutation applied)
+a146b82 Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns
+
+<details>
+<summary>66 lines</summary>
+
+```
+__init__.py
+_asyncbackend.py
+_asyncio_backend.py
+_ddr.py
+_features.py
+_immutable_ctx.py
+_no_ssl.py
+_render_util.py
+_tls_util.py
+_trio_backend.py
+asyncbackend.py
+asyncquery.py
+asyncresolver.py
+btree.py
+btreezone.py
+dnssec.py
+dnssecalgs
+dnssectypes.py
+e164.py
+edns.py
+entropy.py
+enum.py
+exception.py
+flags.py
+grange.py
+immutable.py
+inet.py
+ipv4.py
+ipv6.py
+message.py
+name.py
+namedict.py
+nameserver.py
+node.py
+opcode.py
+py.typed
+query.py
+quic
+rcode.py
+rdata.py
+rdataclass.py
+rdataset.py
+rdatatype.py
+rdtypes
+renderer.py
+resolver.py
+reversename.py
+rrset.py
+serial.py
+set.py
+style.py
+tokenizer.py
+transaction.py
+tsig.py
+tsigkeyring.py
+ttl.py
+update.py
+version.py
+versioned.py
+win32util.py
+wire.py
+wirebase.py
+xfr.py
+zone.py
+zonefile.py
+zonetypes.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `bash`
+
+**Check what changed in buggy commit**
+
+$ cd /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo && git diff HEAD~1 --stat
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `bash`
+
+**Check diff between commits**
+
+$ cd /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo && git diff a146b82 0b7fb61 --stat
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `bash`
+
+**Check full diff**
+
+$ cd /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo && git diff a146b82 0b7fb61
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+No diff between commits. Let me run the tests first to see the actual failures.
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `bash`
+
+**Run a few tests to see failures**
+
+$ docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_rdata.py::RdataTestCase::test_covered_repr tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 tests/test_svcb.py::SVCBTestCase::test_svcb_wire -xvs 2>&1 | head -100"
+
+<details>
+<summary>25 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 3 items
+
+tests/test_rdata.py::RdataTestCase::test_covered_repr FAILED
+
+=================================== FAILURES ===================================
+_______________________ RdataTestCase.test_covered_repr ________________________
+
+self = <tests.test_rdata.RdataTestCase testMethod=test_covered_repr>
+
+    def test_covered_repr(self):
+        text = "NSEC 1 3 3600 20190101000000 20030101000000 " + "2143 foo Ym9ndXM="
+        rd = dns.rdata.from_text("in", "rrsig", text)
+>       self.assertEqual(repr(rd), "<DNS IN RRSIG(NSEC) rdata: " + text + ">")
+E       AssertionError: '<DNS[24 chars]SEC 1 3 3600 20190101000000 20030101000000 2143 foo. Ym9ndXM=>' != '<DNS[24 chars]SEC 1 3 3600 20190101000000 20030101000000 2143 foo Ym9ndXM=>'
+E       - <DNS IN RRSIG(NSEC) rdata: NSEC 1 3 3600 20190101000000 20030101000000 2143 foo. Ym9ndXM=>
+E       ?                                                                                -
+E       + <DNS IN RRSIG(NSEC) rdata: NSEC 1 3 3600 20190101000000 20030101000000 2143 foo Ym9ndXM=>
+
+tests/test_rdata.py:609: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rdata.py::RdataTestCase::test_covered_repr - AssertionError...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.44s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### 💬 Copilot
+
+Interesting - the test shows `foo` becoming `foo.` (opposite of what the issue describes for some cases). Let me look at the `rdata.from_text` and related code.
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `grep`
+
+**def from_text**
+
+"def from_text" (dns/rdata.py)
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py:533:    def from_text(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py:766:    def from_text(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py:854:def from_text(
+```
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `grep`
+
+**def to_text**
+
+"def to_text" (dns/rdata.py)
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py:310:    def to_text(
+```
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py (lines 850-920)
+
+<details>
+<summary>71 lines</summary>
+
+```
+850. 
+851. _USE_DEFAULT_ORIGIN = object()
+852. 
+853. 
+854. def from_text(
+855.     rdclass: dns.rdataclass.RdataClass | str,
+856.     rdtype: dns.rdatatype.RdataType | str,
+857.     tok: dns.tokenizer.Tokenizer | str,
+858.     origin: dns.name.Name | None = _USE_DEFAULT_ORIGIN,
+859.     relativize: bool = True,
+860.     relativize_to: dns.name.Name | None = None,
+861.     idna_codec: dns.name.IDNACodec | None = None,
+862. ) -> Rdata:
+863.     """Build an rdata object from text format.
+864. 
+865.     This function attempts to dynamically load a class which
+866.     implements the specified rdata class and type.  If there is no
+867.     class-and-type-specific implementation, the GenericRdata class
+868.     is used.
+869. 
+870.     Once a class is chosen, its from_text() class method is called
+871.     with the parameters to this function.
+872. 
+873.     If *tok* is a ``str``, then a tokenizer is created and the string
+874.     is used as its input.
+875. 
+876.     :param rdclass: The rdata class.
+877.     :type rdclass: :py:class:`dns.rdataclass.RdataClass` or ``str``
+878.     :param rdtype: The rdata type.
+879.     :type rdtype: :py:class:`dns.rdatatype.RdataType` or ``str``
+880.     :param tok: The tokenizer or input string.
+881.     :type tok: :py:class:`dns.tokenizer.Tokenizer` or ``str``
+882.     :param origin: The origin to use for relative names.
+883.     :type origin: :py:class:`dns.name.Name` or ``None``
+884.     :param relativize: If ``True``, names will be relativized. Default is ``True``.
+885.     :type relativize: bool
+886.     :param relativize_to: The origin to use when relativizing. Defaults to *origin*.
+887.     :type relativize_to: :py:class:`dns.name.Name` or ``None``
+888.     :param idna_codec: The IDNA encoder/decoder to use when creating a tokenizer.
+889.         If ``None``, the default IDNA 2003 codec is used.
+890.     :type idna_codec: :py:class:`dns.name.IDNACodec` or ``None``
+891.     :returns: An instance of the chosen :py:class:`Rdata` subclass.
+892.     :rtype: :py:class:`Rdata`
+893. 
+894.     """
+895.     if isinstance(tok, str):
+896.         tok = dns.tokenizer.Tokenizer(tok, idna_codec=idna_codec)
+897.         # When parsing from a plain string (standalone use), default to
+898.         # dns.name.root so relative names behave consistently with
+899.         # dns.name.from_text().  We set relativize=False to avoid
+900.         # unintended relativization against root.
+901.         if origin is _USE_DEFAULT_ORIGIN:
+902.             origin = dns.name.root
+903.             relativize = False
+904.     else:
+905.         if origin is _USE_DEFAULT_ORIGIN:
+906.             origin = None
+907.     if not isinstance(tok, dns.tokenizer.Tokenizer):
+908.         raise ValueError("tok must be a string or a Tokenizer")
+909.     rdclass = dns.rdataclass.RdataClass.make(rdclass)
+910.     rdtype = dns.rdatatype.RdataType.make(rdtype)
+911.     cls = get_rdata_class(rdclass, rdtype)
+912.     assert cls is not None  # for type checkers
+913.     with dns.exception.ExceptionWrapper(dns.exception.SyntaxError):
+914.         rdata = None
+915.         if cls != GenericRdata:
+916.             # peek at first token
+917.             token = tok.get()
+918.             tok.unget(token)
+919.             if token.is_identifier() and token.value == r"\#":
+920.                 #
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py (lines 530-570)
+
+<details>
+<summary>41 lines</summary>
+
+```
+530.         return hash(self.to_digestable(dns.name.root))
+531. 
+532.     @classmethod
+533.     def from_text(
+534.         cls,
+535.         rdclass: dns.rdataclass.RdataClass,
+536.         rdtype: dns.rdatatype.RdataType,
+537.         tok: dns.tokenizer.Tokenizer,
+538.         origin: dns.name.Name | None = None,
+539.         relativize: bool = True,
+540.         relativize_to: dns.name.Name | None = None,
+541.     ) -> "Rdata":
+542.         raise NotImplementedError  # pragma: no cover
+543. 
+544.     @classmethod
+545.     def from_wire_parser(
+546.         cls,
+547.         rdclass: dns.rdataclass.RdataClass,
+548.         rdtype: dns.rdatatype.RdataType,
+549.         parser: dns.wire.Parser,
+550.         origin: dns.name.Name | None = None,
+551.     ) -> "Rdata":
+552.         raise NotImplementedError  # pragma: no cover
+553. 
+554.     def replace(self, **kwargs: Any) -> "Rdata":
+555.         """Create a new Rdata instance based on the instance replace was
+556.         invoked on. It is possible to pass different parameters to
+557.         override the corresponding properties of the base Rdata.
+558. 
+559.         Any field specific to the Rdata type can be replaced, but the
+560.         *rdtype* and *rdclass* fields cannot.
+561. 
+562.         :returns: A new instance of the same :py:class:`Rdata` subclass as *self*.
+563.         :rtype: :py:class:`Rdata`
+564.         """
+565. 
+566.         # Get the constructor parameters.
+567.         parameters = inspect.signature(self.__init__).parameters  # pyright: ignore
+568. 
+569.         # Ensure that all of the arguments correspond to valid fields.
+570.         # Don't allow rdclass or rdtype to be changed, though.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py (lines 760-810)
+
+<details>
+<summary>51 lines</summary>
+
+```
+760.         self,
+761.         style: RdataStyle,
+762.     ) -> str:
+763.         return rf"\# {len(self.data)} " + _styled_hexify(self.data, style)
+764. 
+765.     @classmethod
+766.     def from_text(
+767.         cls, rdclass, rdtype, tok, origin=None, relativize=True, relativize_to=None
+768.     ):
+769.         token = tok.get()
+770.         if not token.is_identifier() or token.value != r"\#":
+771.             raise dns.exception.SyntaxError(r"generic rdata does not start with \#")
+772.         length = tok.get_int()
+773.         hex = tok.concatenate_remaining_identifiers(True).encode()
+774.         data = binascii.unhexlify(hex)
+775.         if len(data) != length:
+776.             raise dns.exception.SyntaxError("generic rdata hex data has wrong length")
+777.         return cls(rdclass, rdtype, data)
+778. 
+779.     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
+780.         file.write(self.data)
+781. 
+782.     def to_generic(self, origin: dns.name.Name | None = None) -> "GenericRdata":
+783.         return self
+784. 
+785.     @classmethod
+786.     def from_wire_parser(cls, rdclass, rdtype, parser, origin=None):
+787.         return cls(rdclass, rdtype, parser.get_remaining())
+788. 
+789. 
+790. _rdata_classes: dict[tuple[dns.rdataclass.RdataClass, dns.rdatatype.RdataType], Any] = (
+791.     {}
+792. )
+793. _module_prefix = "dns.rdtypes"
+794. _dynamic_load_allowed = True
+795. 
+796. 
+797. def get_rdata_class(rdclass, rdtype, use_generic=True):
+798.     cls = _rdata_classes.get((rdclass, rdtype))
+799.     if not cls:
+800.         cls = _rdata_classes.get((dns.rdataclass.ANY, rdtype))
+801.         if not cls and _dynamic_load_allowed:
+802.             rdclass_text = dns.rdataclass.to_text(rdclass)
+803.             rdtype_text = dns.rdatatype.to_text(rdtype)
+804.             rdtype_text = rdtype_text.replace("-", "_")
+805.             try:
+806.                 mod = import_module(
+807.                     ".".join([_module_prefix, rdclass_text, rdtype_text])
+808.                 )
+809.                 cls = getattr(mod, rdtype_text)
+810.                 _rdata_classes[(rdclass, rdtype)] = cls
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py (lines 300-340)
+
+<details>
+<summary>41 lines</summary>
+
+```
+300.     def extended_rdatatype(self) -> int:
+301.         """Return a 32-bit type value, the least significant 16 bits of
+302.         which are the ordinary DNS type, and the upper 16 bits of which are
+303.         the "covered" type, if any.
+304. 
+305.         :rtype: int
+306.         """
+307. 
+308.         return self.covers() << 16 | self.rdtype
+309. 
+310.     def to_text(
+311.         self,
+312.         origin: dns.name.Name | None = None,
+313.         relativize: bool = True,
+314.         style: RdataStyle | None = None,
+315.         **kw: Any,
+316.     ) -> str:
+317.         """Convert an rdata to text format.
+318. 
+319.         :param style: If specified, overrides *origin* and *relativize*.
+320.         :type style: :py:class:`dns.rdata.RdataStyle` or ``None``
+321.         :rtype: str
+322.         """
+323.         if style is None:
+324.             kw = kw.copy()
+325.             kw["origin"] = origin
+326.             kw["relativize"] = relativize
+327.             style = RdataStyle.from_keywords(kw)
+328.         return self.to_styled_text(style)
+329. 
+330.     def to_styled_text(self, style: RdataStyle) -> str:
+331.         """Convert an rdata to styled text format.
+332. 
+333.         See the documentation for :py:class:`dns.rdata.RdataStyle` for a description
+334.         of the style parameters.
+335. 
+336.         :rtype: str
+337.         """
+338. 
+339.         raise NotImplementedError  # pragma: no cover
+340.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### 💬 Copilot
+
+Now I see the key change. The `from_text` function (line 854) sets `origin = dns.name.root` when the input is a string. Let me check the other issues - zone replacement and SVCB.
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### ✅ `grep`
+
+**def replace_rdataset|def _replace_rdataset**
+
+"def replace_rdataset|def _replace_rdataset" (dns/zone.py)
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:445:    def replace_rdataset(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:1002:    def replace_rdataset(self, replacement: dns.rdataset.Rdataset) -> None:
+```
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### ✅ `grep`
+
+**def replace_rdataset**
+
+"def replace_rdataset" (dns)
+
+<details>
+<summary>6 matches</summary>
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/btreezone.py:149:    def replace_rdataset(self, replacement: dns.rdataset.Rdataset) -> None:
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:445:    def replace_rdataset(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:1002:    def replace_rdataset(self, replacement: dns.rdataset.Rdataset) -> None:
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py:290:    def replace_rdataset(self, replacement: dns.rdataset.Rdataset) -> None:
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py:379:    def replace_rdataset(self, replacement: dns.rdataset.Rdataset) -> None:
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/versioned.py:330:    def replace_rdataset(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py (lines 280-310)
+
+<details>
+<summary>31 lines</summary>
+
+```
+280.         :param rdtype: The type of the rdataset.
+281.         :type rdtype: :py:class:`dns.rdatatype.RdataType`
+282.         :param covers: The covered type.
+283.         :type covers: :py:class:`dns.rdatatype.RdataType`
+284.         """
+285. 
+286.         rds = self.get_rdataset(rdclass, rdtype, covers)
+287.         if rds is not None:
+288.             self.rdatasets.remove(rds)
+289. 
+290.     def replace_rdataset(self, replacement: dns.rdataset.Rdataset) -> None:
+291.         """Replace an rdataset.
+292. 
+293.         It is not an error if there is no rdataset matching *replacement*.
+294. 
+295.         Ownership of the *replacement* object is transferred to the node;
+296.         in other words, this method does not store a copy of *replacement*
+297.         at the node, it stores *replacement* itself.
+298. 
+299.         :param replacement: The replacement rdataset.
+300.         :type replacement: :py:class:`dns.rdataset.Rdataset`
+301.         :raises ValueError: If *replacement* is not a
+302.             :py:class:`dns.rdataset.Rdataset`.
+303.         """
+304. 
+305.         if not isinstance(replacement, dns.rdataset.Rdataset):
+306.             raise ValueError("replacement is not an rdataset")  # pragma: no cover
+307.         if isinstance(replacement, dns.rrset.RRset):
+308.             # RRsets are not good replacements as the match() method
+309.             # is not compatible.
+310.             replacement = replacement.to_rdataset()
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py (lines 370-400)
+
+<details>
+<summary>15 lines</summary>
+
+```
+370. 
+371.     def delete_rdataset(
+372.         self,
+373.         rdclass: dns.rdataclass.RdataClass,
+374.         rdtype: dns.rdatatype.RdataType,
+375.         covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
+376.     ) -> None:
+377.         raise TypeError("immutable")
+378. 
+379.     def replace_rdataset(self, replacement: dns.rdataset.Rdataset) -> None:
+380.         raise TypeError("immutable")
+381. 
+382.     def is_immutable(self) -> bool:
+383.         return True
+384.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py (lines 445-490)
+
+<details>
+<summary>46 lines</summary>
+
+```
+445.     def replace_rdataset(
+446.         self, name: dns.name.Name | str, replacement: dns.rdataset.Rdataset
+447.     ) -> None:
+448.         """Replace an rdataset at name.
+449. 
+450.         It is not an error if there is no rdataset matching *replacement*.
+451. 
+452.         Ownership of the *replacement* object is transferred to the zone;
+453.         in other words, this method does not store a copy of *replacement*
+454.         at the node, it stores *replacement* itself.  If the node does not
+455.         exist, it is created.
+456. 
+457.         :param name: The name of the node.  The value may be a
+458.             :py:class:`dns.name.Name` or a ``str``.  If absolute, the name
+459.             must be a subdomain of the zone's origin.  If ``zone.relativize``
+460.             is ``True``, then the name will be relativized.
+461.         :type name: :py:class:`dns.name.Name` or str
+462.         :param replacement: The replacement rdataset.
+463.         :type replacement: :py:class:`dns.rdataset.Rdataset`
+464.         """
+465. 
+466.         if replacement.rdclass != self.rdclass:
+467.             raise ValueError("replacement.rdclass != zone.rdclass")
+468.         node = self.find_node(name, True)
+469.         node.replace_rdataset(replacement)
+470. 
+471.     def find_rrset(
+472.         self,
+473.         name: dns.name.Name | str,
+474.         rdtype: dns.rdatatype.RdataType | str,
+475.         covers: dns.rdatatype.RdataType | str = dns.rdatatype.NONE,
+476.     ) -> dns.rrset.RRset:
+477.         """Look for an rdataset with the specified name and type in the zone,
+478.         and return an RRset encapsulating it.
+479. 
+480.         This method is less efficient than the similar
+481.         :py:meth:`find_rdataset` because it creates an RRset instead of
+482.         returning the matching rdataset.  It may be more convenient for some
+483.         uses since it returns an object which binds the owner name to the
+484.         rdataset.
+485. 
+486.         This method may not be used to create new nodes or rdatasets;
+487.         use :py:meth:`find_rdataset` instead.
+488. 
+489.         :param name: The name of the node to find.  The value may be a
+490.             :py:class:`dns.name.Name` or a ``str``.  If absolute, the name
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py (lines 995-1030)
+
+<details>
+<summary>36 lines</summary>
+
+```
+995.         self,
+996.         rdclass: dns.rdataclass.RdataClass,
+997.         rdtype: dns.rdatatype.RdataType,
+998.         covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
+999.     ) -> None:
+1000.         raise TypeError("immutable")
+1001. 
+1002.     def replace_rdataset(self, replacement: dns.rdataset.Rdataset) -> None:
+1003.         raise TypeError("immutable")
+1004. 
+1005.     def is_immutable(self) -> bool:
+1006.         return True
+1007. 
+1008. 
+1009. class Version:
+1010.     def __init__(
+1011.         self,
+1012.         zone: Zone,
+1013.         id: int,
+1014.         nodes: MutableMapping[dns.name.Name, dns.node.Node] | None = None,
+1015.         origin: dns.name.Name | None = None,
+1016.     ):
+1017.         self.zone = zone
+1018.         self.id = id
+1019.         if nodes is not None:
+1020.             self.nodes = nodes
+1021.         else:
+1022.             self.nodes = zone.map_factory()
+1023.         self.origin = origin
+1024. 
+1025.     def _validate_name(self, name: dns.name.Name) -> dns.name.Name:
+1026.         return _validate_name(name, self.origin, self.zone.relativize)
+1027. 
+1028.     def get_node(self, name: dns.name.Name) -> dns.node.Node | None:
+1029.         name = self._validate_name(name)
+1030.         return self.nodes.get(name)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py (lines 310-340)
+
+<details>
+<summary>31 lines</summary>
+
+```
+310.             replacement = replacement.to_rdataset()
+311.         self.delete_rdataset(
+312.             replacement.rdclass, replacement.rdtype, replacement.covers
+313.         )
+314.         self._append_rdataset(replacement)
+315. 
+316.     def classify(self) -> NodeKind:
+317.         """Classify a node.
+318. 
+319.         A node which contains a CNAME or RRSIG(CNAME) is a
+320.         ``NodeKind.CNAME`` node.
+321. 
+322.         A node which contains only "neutral" types, i.e. types allowed to
+323.         co-exist with a CNAME, is a ``NodeKind.NEUTRAL`` node.  The neutral
+324.         types are NSEC, NSEC3, KEY, and their associated RRSIGS.  An empty node
+325.         is also considered neutral.
+326. 
+327.         A node which contains some rdataset which is not a CNAME, RRSIG(CNAME),
+328.         or a neutral type is a a ``NodeKind.REGULAR`` node.  Regular nodes are
+329.         also commonly referred to as "other data".
+330.         """
+331.         for rdataset in self.rdatasets:
+332.             kind = NodeKind.classify(rdataset.rdtype, rdataset.covers)
+333.             if kind != NodeKind.NEUTRAL:
+334.                 return kind
+335.         return NodeKind.NEUTRAL
+336. 
+337.     def is_immutable(self) -> bool:
+338.         return False
+339. 
+340.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### 💬 Copilot
+
+The node.replace_rdataset looks correct - it stores the replacement itself. Let me now look at the SVCB issue and run all tests to see all failures at once.
+
+---
+
+<sub>⏱️ 1m 29s</sub>
+
+### ✅ `bash`
+
+**Run all tests to see failures**
+
+$ docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_generate.py::GenerateTestCase::testGenerate1 tests/test_generate.py::GenerateTestCase::testGenerate2 tests/test_generate.py::GenerateTestCase::testGenerate3 tests/test_generate.py::GenerateTestCase::testGenerate4 tests/test_generate.py::GenerateTestCase::testGenerate6 tests/test_generate.py::GenerateTestCase::testGenerate7 tests/test_generate.py::GenerateTestCase::testGenerate8 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas2 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas3 tests/test_rdata.py::RdataTestCase::test_covered_repr tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_strict tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_unstrict tests/test_rdata.py::RdataTestCase::test_relative_vs_relative_compare_strict tests/test_rdata.py::RdataTestCase::test_unicode_idna2003_in_rdata tests/test_rdata.py::RdataTestCase::test_unicode_idna2008_in_rdata tests/test_svcb.py::SVCBTestCase::test_svcb_wire tests/test_transaction.py::test_zone_basic[Zone0] tests/test_transaction.py::test_zone_basic[Zone1] tests/test_transaction.py::test_zone_transaction_layer[Zone0] tests/test_transaction.py::test_zone_transaction_layer[Zone1] tests/test_zone.py::ZoneTestCase::testIterateAllRdatas tests/test_zone.py::ZoneTestCase::testNodeGetSetDel tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 tests/test_zone.py::ZoneTestCase::testReplaceRdataset2 -v --tb=line 2>&1 | tail -40"
+
+<details>
+<summary>39 lines</summary>
+
+```
+E   AssertionError: Lists differ: [(<DN[34 chars]: foo bar 1 2 3 4 5>), (<DNS name @>, 3600, <D[225 chars].2>)] != [(<DN[34 chars]: foo. bar. 1 2 3 4 5>), (<DNS name @>, 3600, [230 chars].2>)]
+    
+    First differing element 0:
+    (<DNS name @>, 3600, <DNS IN SOA rdata: foo bar 1 2 3 4 5>)
+    (<DNS name @>, 3600, <DNS IN SOA rdata: foo. bar. 1 2 3 4 5>)
+    
+    Diff is 771 characters long. Set self.maxDiff to None to see it.
+/usr/local/lib/python3.11/unittest/case.py:703: AssertionError: Lists differ: [(<DN[34 chars]: foo bar 1 2 3 4 5>), (<DNS name @>, 3600, <D[225 chars].2>)] != [(<DN[34 chars]: foo. bar. 1 2 3 4 5>), (<DNS name @>, 3600, [230 chars].2>)]
+E   AssertionError: False is not true
+/usr/local/lib/python3.11/unittest/case.py:715: AssertionError: False is not true
+E   AssertionError: False is not true
+/usr/local/lib/python3.11/unittest/case.py:715: AssertionError: False is not true
+E   AssertionError: False is not true
+/usr/local/lib/python3.11/unittest/case.py:715: AssertionError: False is not true
+=========================== short test summary info ============================
+FAILED tests/test_generate.py::GenerateTestCase::testGenerate1 - AssertionErr...
+FAILED tests/test_generate.py::GenerateTestCase::testGenerate2 - AssertionErr...
+FAILED tests/test_generate.py::GenerateTestCase::testGenerate3 - AssertionErr...
+FAILED tests/test_generate.py::GenerateTestCase::testGenerate4 - AssertionErr...
+FAILED tests/test_generate.py::GenerateTestCase::testGenerate6 - AssertionErr...
+FAILED tests/test_generate.py::GenerateTestCase::testGenerate7 - AssertionErr...
+FAILED tests/test_generate.py::GenerateTestCase::testGenerate8 - AssertionErr...
+FAILED tests/test_generate.py::GenerateTestCase::testIterateAllRdatas2 - Asse...
+FAILED tests/test_generate.py::GenerateTestCase::testIterateAllRdatas3 - Asse...
+FAILED tests/test_rdata.py::RdataTestCase::test_covered_repr - AssertionError...
+FAILED tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_strict
+FAILED tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_unstrict
+FAILED tests/test_rdata.py::RdataTestCase::test_relative_vs_relative_compare_strict
+FAILED tests/test_rdata.py::RdataTestCase::test_unicode_idna2003_in_rdata - A...
+FAILED tests/test_rdata.py::RdataTestCase::test_unicode_idna2008_in_rdata - A...
+FAILED tests/test_svcb.py::SVCBTestCase::test_svcb_wire - dns.exception.Synta...
+FAILED tests/test_transaction.py::test_zone_basic[Zone0] - AssertionError: as...
+FAILED tests/test_transaction.py::test_zone_basic[Zone1] - AssertionError: as...
+FAILED tests/test_transaction.py::test_zone_transaction_layer[Zone0] - assert...
+FAILED tests/test_transaction.py::test_zone_transaction_layer[Zone1] - assert...
+FAILED tests/test_zone.py::ZoneTestCase::testIterateAllRdatas - AssertionErro...
+FAILED tests/test_zone.py::ZoneTestCase::testNodeGetSetDel - AssertionError: ...
+FAILED tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 - AssertionErro...
+FAILED tests/test_zone.py::ZoneTestCase::testReplaceRdataset2 - AssertionErro...
+============================== 24 failed in 0.44s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 35s</sub>
+
+### 💬 Copilot
+
+All 24 tests failing. The root cause is in `dns/rdata.py` at line 895-903 where `from_text` defaults `origin=dns.name.root` for string inputs. Let me also check the SVCB and zone issues more carefully.
+
+---
+
+<sub>⏱️ 1m 37s</sub>
+
+### ✅ `bash`
+
+**Check SVCB error details**
+
+$ docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_svcb.py::SVCBTestCase::test_svcb_wire -xvs 2>&1 | tail -20"
+
+<details>
+<summary>18 lines</summary>
+
+```
+dns/rdata.py:913: in from_text
+    with dns.exception.ExceptionWrapper(dns.exception.SyntaxError):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <dns.exception.ExceptionWrapper object at 0x79f2a7dd8d50>
+exc_type = <class 'dns.name.NeedAbsoluteNameOrOrigin'>
+exc_val = NeedAbsoluteNameOrOrigin('An attempt was made to convert a non-absolute name to\n    wire when there was also a non-absolute (or missing) origin.')
+exc_tb = <traceback object at 0x79f2a7dd9900>
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type is not None and not isinstance(exc_val, self.exception_class):
+>           raise self.exception_class(str(exc_val)) from exc_val
+E           dns.exception.SyntaxError: An attempt was made to convert a non-absolute name to
+E               wire when there was also a non-absolute (or missing) origin.
+
+dns/exception.py:165: SyntaxError
+=========================== short test summary info ============================
+FAILED tests/test_svcb.py::SVCBTestCase::test_svcb_wire - dns.exception.Synta...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.31s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 37s</sub>
+
+### ✅ `bash`
+
+**Check replace rdataset error**
+
+$ docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 -xvs 2>&1 | tail -20"
+
+<details>
+<summary>17 lines</summary>
+
+```
+tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 FAILED
+
+=================================== FAILURES ===================================
+______________________ ZoneTestCase.testReplaceRdataset1 _______________________
+
+self = <tests.test_zone.ZoneTestCase testMethod=testReplaceRdataset1>
+
+    def testReplaceRdataset1(self):
+        z = dns.zone.from_text(example_text, "example.", relativize=True)
+        rdataset = dns.rdataset.from_text("in", "ns", 300, "ns3", "ns4")
+        z.replace_rdataset("@", rdataset)
+        rds = z.get_rdataset("@", "ns")
+>       self.assertTrue(rds is rdataset)
+E       AssertionError: False is not true
+
+tests/test_zone.py:656: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 - AssertionErro...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.29s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### ✅ `grep`
+
+**def from_text**
+
+"def from_text" (dns/rdataset.py)
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdataset.py:568:def from_text_list(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdataset.py:607:def from_text(
+```
+
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### ✅ `grep`
+
+**def replace_rdataset|def _append**
+
+"def replace_rdataset|def _append" (dns/rdataset.py)
+
+```
+No matches found.
+```
+
+
+---
+
+<sub>⏱️ 1m 52s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdataset.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdataset.py (lines 568-650)
+
+<details>
+<summary>82 lines</summary>
+
+```
+568. def from_text_list(
+569.     rdclass: dns.rdataclass.RdataClass | str,
+570.     rdtype: dns.rdatatype.RdataType | str,
+571.     ttl: int,
+572.     text_rdatas: Collection[str],
+573.     idna_codec: dns.name.IDNACodec | None = None,
+574.     origin: dns.name.Name | None = None,
+575.     relativize: bool = True,
+576.     relativize_to: dns.name.Name | None = None,
+577. ) -> Rdataset:
+578.     """Create an rdataset with the specified class, type, and TTL, and with
+579.     the specified list of rdatas in text format.
+580. 
+581.     :param idna_codec: Specifies the IDNA encoder/decoder. If ``None``, the
+582.         default IDNA 2003 encoder/decoder is used.
+583.     :type idna_codec: :py:class:`dns.name.IDNACodec` or ``None``
+584.     :param origin: The origin to use for relative names.
+585.     :type origin: :py:class:`dns.name.Name` or ``None``
+586.     :param relativize: If ``True``, names will be relativized.
+587.     :type relativize: bool
+588.     :param relativize_to: The origin to use when relativizing names. If not
+589.         set, *origin* is used.
+590.     :type relativize_to: :py:class:`dns.name.Name` or ``None``
+591. 
+592.     :rtype: :py:class:`dns.rdataset.Rdataset`
+593.     """
+594. 
+595.     rdclass = dns.rdataclass.RdataClass.make(rdclass)
+596.     rdtype = dns.rdatatype.RdataType.make(rdtype)
+597.     r = Rdataset(rdclass, rdtype)
+598.     r.update_ttl(ttl)
+599.     for t in text_rdatas:
+600.         rd = dns.rdata.from_text(
+601.             r.rdclass, r.rdtype, t, origin, relativize, relativize_to, idna_codec
+602.         )
+603.         r.add(rd)
+604.     return r
+605. 
+606. 
+607. def from_text(
+608.     rdclass: dns.rdataclass.RdataClass | str,
+609.     rdtype: dns.rdatatype.RdataType | str,
+610.     ttl: int,
+611.     *text_rdatas: Any,
+612. ) -> Rdataset:
+613.     """Create an rdataset with the specified class, type, and TTL, and with
+614.     the specified rdatas in text format.
+615. 
+616.     :rtype: :py:class:`dns.rdataset.Rdataset`
+617.     """
+618. 
+619.     return from_text_list(rdclass, rdtype, ttl, cast(Collection[str], text_rdatas))
+620. 
+621. 
+622. def from_rdata_list(ttl: int, rdatas: Collection[dns.rdata.Rdata]) -> Rdataset:
+623.     """Create an rdataset with the specified TTL, and with
+624.     the specified list of rdata objects.
+625. 
+626.     :rtype: :py:class:`dns.rdataset.Rdataset`
+627.     """
+628. 
+629.     if len(rdatas) == 0:
+630.         raise ValueError("rdata list must not be empty")
+631.     r = None
+632.     for rd in rdatas:
+633.         if r is None:
+634.             r = Rdataset(rd.rdclass, rd.rdtype)
+635.             r.update_ttl(ttl)
+636.         r.add(rd)
+637.     assert r is not None
+638.     return r
+639. 
+640. 
+641. def from_rdata(ttl: int, *rdatas: Any) -> Rdataset:
+642.     """Create an rdataset with the specified TTL, and with
+643.     the specified rdata objects.
+644. 
+645.     :rtype: :py:class:`dns.rdataset.Rdataset`
+646.     """
+647. 
+648.     return from_rdata_list(ttl, cast(Collection[dns.rdata.Rdata], rdatas))
+649.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 4s</sub>
+
+### ✅ `grep`
+
+**_append_rdataset**
+
+"_append_rdataset" (dns/node.py)
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py:176:    def _append_rdataset(self, rdataset):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py:234:        self._append_rdataset(rds)
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py:314:        self._append_rdataset(replacement)
+```
+
+
+---
+
+<sub>⏱️ 2m 8s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py (lines 176-195)
+
+<details>
+<summary>20 lines</summary>
+
+```
+176.     def _append_rdataset(self, rdataset):
+177.         """Append rdataset to the node with special handling for CNAME and
+178.         other data conditions.
+179. 
+180.         Specifically, if the rdataset being appended has ``NodeKind.CNAME``,
+181.         then all rdatasets other than KEY, NSEC, NSEC3, and their covering
+182.         RRSIGs are deleted.  If the rdataset being appended has
+183.         ``NodeKind.REGULAR`` then CNAME and RRSIG(CNAME) are deleted.
+184.         """
+185.         # Make having just one rdataset at the node fast.
+186.         if len(self.rdatasets) > 0:
+187.             kind = NodeKind.classify_rdataset(rdataset)
+188.             if kind == NodeKind.CNAME:
+189.                 self.rdatasets = [
+190.                     rds
+191.                     for rds in self.rdatasets
+192.                     if NodeKind.classify_rdataset(rds) != NodeKind.REGULAR
+193.                 ]
+194.             elif kind == NodeKind.REGULAR:
+195.                 self.rdatasets = [
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 11s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/node.py (lines 195-250)
+
+<details>
+<summary>56 lines</summary>
+
+```
+195.                 self.rdatasets = [
+196.                     rds
+197.                     for rds in self.rdatasets
+198.                     if NodeKind.classify_rdataset(rds) != NodeKind.CNAME
+199.                 ]
+200.             # Otherwise the rdataset is NodeKind.NEUTRAL and we do not need to
+201.             # edit self.rdatasets.
+202.         self.rdatasets.append(rdataset)
+203. 
+204.     def find_rdataset(
+205.         self,
+206.         rdclass: dns.rdataclass.RdataClass,
+207.         rdtype: dns.rdatatype.RdataType,
+208.         covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
+209.         create: bool = False,
+210.     ) -> dns.rdataset.Rdataset:
+211.         """Find an rdataset matching the specified properties in the
+212.         current node.
+213. 
+214.         :param rdclass: The class of the rdataset.
+215.         :type rdclass: :py:class:`dns.rdataclass.RdataClass`
+216.         :param rdtype: The type of the rdataset.
+217.         :type rdtype: :py:class:`dns.rdatatype.RdataType`
+218.         :param covers: The covered type.  Usually ``dns.rdatatype.NONE``, but
+219.             for SIG/RRSIG the type being covered (e.g. A, NS, SOA).
+220.         :type covers: :py:class:`dns.rdatatype.RdataType`
+221.         :param create: If ``True``, create the rdataset if not found.
+222.         :type create: bool
+223.         :raises KeyError: If no matching rdataset exists and *create* is not
+224.             ``True``.
+225.         :rtype: :py:class:`dns.rdataset.Rdataset`
+226.         """
+227. 
+228.         for rds in self.rdatasets:
+229.             if rds.match(rdclass, rdtype, covers):
+230.                 return rds
+231.         if not create:
+232.             raise KeyError
+233.         rds = dns.rdataset.Rdataset(rdclass, rdtype, covers)
+234.         self._append_rdataset(rds)
+235.         return rds
+236. 
+237.     def get_rdataset(
+238.         self,
+239.         rdclass: dns.rdataclass.RdataClass,
+240.         rdtype: dns.rdatatype.RdataType,
+241.         covers: dns.rdatatype.RdataType = dns.rdatatype.NONE,
+242.         create: bool = False,
+243.     ) -> dns.rdataset.Rdataset | None:
+244.         """Get an rdataset matching the specified properties in the
+245.         current node.
+246. 
+247.         None is returned if an rdataset of the specified type and
+248.         class does not exist and *create* is not ``True``.
+249. 
+250.         :param rdclass: The class of the rdataset.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 17s</sub>
+
+### 💬 Copilot
+
+The node code looks correct - it stores the replacement object directly. Let me check the zone's `get_rdataset` and `find_node` to see if there's a copy happening there.
+
+---
+
+<sub>⏱️ 2m 17s</sub>
+
+### ✅ `grep`
+
+**def get_rdataset|def find_node|def find_rdataset**
+
+"def get_rdataset|def find_node|def find_rdataset" (dns/zone.py)
+
+<details>
+<summary>6 matches</summary>
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:259:    def find_node(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:326:    def find_rdataset(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:368:    def get_rdataset(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:972:    def find_rdataset(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:983:    def get_rdataset(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py:1032:    def get_rdataset(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py (lines 368-445)
+
+<details>
+<summary>78 lines</summary>
+
+```
+368.     def get_rdataset(
+369.         self,
+370.         name: dns.name.Name | str,
+371.         rdtype: dns.rdatatype.RdataType | str,
+372.         covers: dns.rdatatype.RdataType | str = dns.rdatatype.NONE,
+373.         create: bool = False,
+374.     ) -> dns.rdataset.Rdataset | None:
+375.         """Look for an rdataset with the specified name and type in the zone.
+376. 
+377.         This method is like :py:meth:`find_rdataset`, except it returns
+378.         ``None`` instead of raising an exception if the rdataset does not
+379.         exist and creation has not been requested.
+380. 
+381.         The rdataset returned is immutable unless *create* is ``True``.
+382.         To modify zone contents, use a transaction or pass ``create=True``.
+383. 
+384.         :param name: The name of the node to find.  The value may be a
+385.             :py:class:`dns.name.Name` or a ``str``.  If absolute, the name
+386.             must be a subdomain of the zone's origin.  If ``zone.relativize``
+387.             is ``True``, then the name will be relativized.
+388.         :type name: :py:class:`dns.name.Name` or str
+389.         :param rdtype: The rdata type desired.
+390.         :type rdtype: :py:class:`dns.rdatatype.RdataType` or str
+391.         :param covers: The covered type.  Usually :py:attr:`dns.rdatatype.NONE`,
+392.             but if *rdtype* is :py:attr:`dns.rdatatype.SIG` or
+393.             :py:attr:`dns.rdatatype.RRSIG`, then this is the rdata type the
+394.             SIG/RRSIG covers.  The library treats the SIG and RRSIG types as
+395.             a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
+396.         :type covers: :py:class:`dns.rdatatype.RdataType` or str
+397.         :param bool create: If ``True``, the node will be created if it does
+398.             not exist.
+399.         :rtype: :py:class:`dns.rdataset.Rdataset` or ``None``
+400.         """
+401. 
+402.         try:
+403.             rdataset = self.find_rdataset(name, rdtype, covers, create)
+404.         except KeyError:
+405.             rdataset = None
+406.         return rdataset
+407. 
+408.     def delete_rdataset(
+409.         self,
+410.         name: dns.name.Name | str,
+411.         rdtype: dns.rdatatype.RdataType | str,
+412.         covers: dns.rdatatype.RdataType | str = dns.rdatatype.NONE,
+413.     ) -> None:
+414.         """Delete the rdataset matching *rdtype* and *covers*, if it
+415.         exists at the node specified by *name*.
+416. 
+417.         It is not an error if the node does not exist, or if there is no
+418.         matching rdataset at the node.  If the node has no rdatasets after
+419.         the deletion, it will itself be deleted.
+420. 
+421.         :param name: The name of the node.  The value may be a
+422.             :py:class:`dns.name.Name` or a ``str``.  If absolute, the name
+423.             must be a subdomain of the zone's origin.  If ``zone.relativize``
+424.             is ``True``, then the name will be relativized.
+425.         :type name: :py:class:`dns.name.Name` or str
+426.         :param rdtype: The rdata type desired.
+427.         :type rdtype: :py:class:`dns.rdatatype.RdataType` or str
+428.         :param covers: The covered type.  Usually :py:attr:`dns.rdatatype.NONE`,
+429.             but if *rdtype* is :py:attr:`dns.rdatatype.SIG` or
+430.             :py:attr:`dns.rdatatype.RRSIG`, then this is the rdata type the
+431.             SIG/RRSIG covers.  The library treats the SIG and RRSIG types as
+432.             a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
+433.         :type covers: :py:class:`dns.rdatatype.RdataType` or str
+434.         """
+435. 
+436.         name = self._validate_name(name)
+437.         rdtype = dns.rdatatype.RdataType.make(rdtype)
+438.         covers = dns.rdatatype.RdataType.make(covers)
+439.         node = self.get_node(name)
+440.         if node is not None:
+441.             node.delete_rdataset(self.rdclass, rdtype, covers)
+442.             if len(node) == 0:
+443.                 self.delete_node(name)
+444. 
+445.     def replace_rdataset(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py (lines 326-368)
+
+<details>
+<summary>43 lines</summary>
+
+```
+326.     def find_rdataset(
+327.         self,
+328.         name: dns.name.Name | str,
+329.         rdtype: dns.rdatatype.RdataType | str,
+330.         covers: dns.rdatatype.RdataType | str = dns.rdatatype.NONE,
+331.         create: bool = False,
+332.     ) -> dns.rdataset.Rdataset:
+333.         """Look for an rdataset with the specified name and type in the zone,
+334.         and return an rdataset encapsulating it.
+335. 
+336.         The rdataset returned is immutable unless *create* is ``True``.
+337.         To modify zone contents, use a transaction or pass ``create=True``.
+338. 
+339.         :param name: The name of the node to find.  The value may be a
+340.             :py:class:`dns.name.Name` or a ``str``.  If absolute, the name
+341.             must be a subdomain of the zone's origin.  If ``zone.relativize``
+342.             is ``True``, then the name will be relativized.
+343.         :type name: :py:class:`dns.name.Name` or str
+344.         :param rdtype: The rdata type desired.
+345.         :type rdtype: :py:class:`dns.rdatatype.RdataType` or str
+346.         :param covers: The covered type.  Usually :py:attr:`dns.rdatatype.NONE`,
+347.             but if *rdtype* is :py:attr:`dns.rdatatype.SIG` or
+348.             :py:attr:`dns.rdatatype.RRSIG`, then this is the rdata type the
+349.             SIG/RRSIG covers.  The library treats the SIG and RRSIG types as
+350.             a family of types, e.g. RRSIG(A), RRSIG(NS), RRSIG(SOA).
+351.         :type covers: :py:class:`dns.rdatatype.RdataType` or str
+352.         :param bool create: If ``True``, the node will be created if it does
+353.             not exist.
+354.         :raises KeyError: if the name or type are not found and *create* was
+355.             not specified, or if the name was not a subdomain of the origin.
+356.         :rtype: :py:class:`dns.rdataset.Rdataset`
+357.         """
+358. 
+359.         name = self._validate_name(name)
+360.         rdtype = dns.rdatatype.RdataType.make(rdtype)
+361.         covers = dns.rdatatype.RdataType.make(covers)
+362.         node = self.find_node(name, create)
+363.         rdataset = node.find_rdataset(self.rdclass, rdtype, covers, create)
+364.         if create:
+365.             return rdataset
+366.         return dns.rdataset.ImmutableRdataset(rdataset)
+367. 
+368.     def get_rdataset(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 43s</sub>
+
+### 💬 Copilot
+
+Found two separate bugs:
+1. `rdata.from_text` defaults to `origin=dns.name.root` for string inputs (line 902)
+2. `zone.find_rdataset` wraps in `ImmutableRdataset` (line 366), breaking identity
+
+Let me check the SVCB issue:
+
+---
+
+<sub>⏱️ 2m 43s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes
+
+<details>
+<summary>16 lines</summary>
+
+```
+ANY
+CH
+IN
+__init__.py
+__pycache__
+base64base.py
+dnskeybase.py
+dsbase.py
+euibase.py
+mxbase.py
+nsbase.py
+rrsigbase.py
+svcbbase.py
+tlsabase.py
+txtbase.py
+util.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 48s</sub>
+
+### ✅ `grep`
+
+**from_wire|to_wire|from_value|_parse**
+
+"from_wire|to_wire|from_value|_parse" (dns/rdtypes/svcbbase.py)
+
+<details>
+<summary>30 matches</summary>
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:180:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:190:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:197:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:216:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:224:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:235:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:254:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:264:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:273:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:296:    # a from_value() and a from_wire_parser(), so we just return None
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:304:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:314:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:319:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:329:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:337:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:341:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:353:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:361:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:368:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:381:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:389:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:396:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:407:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:418:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:422:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:429:    # a from_value() and a from_wire_parser(), so we just return None
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:437:    def from_value(cls, value):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:447:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:452:    def to_wire(self, file, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:483:        value = cls.from_value(value)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 53s</sub>
+
+### 💬 Copilot
+
+Let me look at the SVCB `from_wire_parser` for the main class:
+
+---
+
+<sub>⏱️ 2m 53s</sub>
+
+### ✅ `grep`
+
+**class SVCBBase|def from_wire_parser|def _to_wire|def from_text**
+
+"class SVCBBase|def from_wire_parser|def _to_wire|def from_text" (dns/rdtypes/svcbbase.py)
+
+<details>
+<summary>13 matches</summary>
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:190:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:224:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:264:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:314:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:337:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:361:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:389:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:418:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:447:    def from_wire_parser(cls, parser, origin=None):  # pylint: disable=W0613
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:496:class SVCBBase(dns.rdata.Rdata):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:543:    def from_text(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:590:    def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py:602:    def from_wire_parser(cls: type[T], rdclass, rdtype, parser, origin=None) -> T:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 57s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdtypes/svcbbase.py (lines 590-640)
+
+<details>
+<summary>39 lines</summary>
+
+```
+590.     def _to_wire(self, file, compress=None, origin=None, canonicalize=False):
+591.         file.write(struct.pack("!H", self.priority))
+592.         self.target.to_wire(file, None, origin, False)
+593.         for key in sorted(self.params):
+594.             file.write(struct.pack("!H", key))
+595.             value = self.params[key]
+596.             with dns.renderer.prefixed_length(file, 2):
+597.                 # Note that we're still writing a length of zero if the value is None
+598.                 if value is not None:
+599.                     value.to_wire(file, origin)
+600. 
+601.     @classmethod
+602.     def from_wire_parser(cls: type[T], rdclass, rdtype, parser, origin=None) -> T:
+603.         priority = parser.get_uint16()
+604.         target = parser.get_name(origin)
+605.         if priority == 0 and parser.remaining() != 0:
+606.             raise dns.exception.FormError("parameters in AliasMode")
+607.         params = {}
+608.         prior_key = -1
+609.         while parser.remaining() > 0:
+610.             key = parser.get_uint16()
+611.             if key < prior_key:
+612.                 raise dns.exception.FormError("keys not in order")
+613.             prior_key = key
+614.             vlen = parser.get_uint16()
+615.             pkey = ParamKey.make(key)
+616.             pcls = _class_for_key.get(pkey, GenericParam)
+617.             with parser.restrict_to(vlen):
+618.                 value = pcls.from_wire_parser(parser, origin)
+619.             params[pkey] = value
+620.         return cls(rdclass, rdtype, priority, target, params)
+621. 
+622.     def _processing_priority(self):
+623.         return self.priority
+624. 
+625.     @classmethod
+626.     def _processing_order(cls, iterable):
+627.         return dns.rdtypes.util.priority_processing_order(iterable)
+628.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 3s</sub>
+
+### 💬 Copilot
+
+Now let me look at how SVCB's `to_wire` for individual params works - particularly to see where the NeedAbsoluteNameOrOrigin error comes from:
+
+---
+
+<sub>⏱️ 3m 5s</sub>
+
+### ✅ `bash`
+
+**Get full SVCB traceback**
+
+$ docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_svcb.py::SVCBTestCase::test_svcb_wire -xvs 2>&1 | head -40"
+
+<details>
+<summary>33 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_svcb.py::SVCBTestCase::test_svcb_wire FAILED
+
+=================================== FAILURES ===================================
+_________________________ SVCBTestCase.test_svcb_wire __________________________
+
+rdclass = <RdataClass.IN: 1>, rdtype = <RdataType.SVCB: 64>
+tok = <dns.tokenizer.Tokenizer object at 0x7ca4a8128e50>, origin = <DNS name .>
+relativize = False, relativize_to = None, idna_codec = None
+
+    def from_text(
+        rdclass: dns.rdataclass.RdataClass | str,
+        rdtype: dns.rdatatype.RdataType | str,
+        tok: dns.tokenizer.Tokenizer | str,
+        origin: dns.name.Name | None = _USE_DEFAULT_ORIGIN,
+        relativize: bool = True,
+        relativize_to: dns.name.Name | None = None,
+        idna_codec: dns.name.IDNACodec | None = None,
+    ) -> Rdata:
+        """Build an rdata object from text format.
+    
+        This function attempts to dynamically load a class which
+        implements the specified rdata class and type.  If there is no
+        class-and-type-specific implementation, the GenericRdata class
+        is used.
+    
+        Once a class is chosen, its from_text() class method is called
+        with the parameters to this function.
+    
+        If *tok* is a ``str``, then a tokenizer is created and the string
+        is used as its input.
+    
+        :param rdclass: The rdata class.
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 11s</sub>
+
+### ✅ `bash`
+
+**Trace SVCB error**
+
+$ docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_svcb.py::SVCBTestCase::test_svcb_wire -xvs 2>&1 | grep -A 5 'NeedAbsolute\|to_wire\|to_digestable'"
+
+<details>
+<summary>46 lines</summary>
+
+```
+>                   rwire = rdata.to_wire()
+                            ^^^^^^^^^^^^^^^
+
+dns/rdata.py:936: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dns/rdata.py:373: in to_wire
+    self._to_wire(f, compress, origin, canonicalize)
+dns/rdtypes/svcbbase.py:592: in _to_wire
+    self.target.to_wire(file, None, origin, False)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <DNS name @>, file = <_io.BytesIO object at 0x7b2305600130>
+compress = None, origin = None, canonicalize = False
+
+    def to_wire(
+        self,
+        file: Any | None = None,
+        compress: CompressType | None = None,
+        origin: "Name | None" = None,
+        canonicalize: bool = False,
+--
+        :raises dns.name.NeedAbsoluteNameOrOrigin: if the name is relative
+            and no origin was provided.
+        :returns: ``None`` if *file* is provided, otherwise the wire format
+            as ``bytes``.
+        :rtype: bytes or ``None``
+        """
+--
+                    raise NeedAbsoluteNameOrOrigin
+                for label in origin.labels:
+                    out.append(len(label))
+                    if canonicalize:
+                        out += label.lower()
+                    else:
+--
+>               raise NeedAbsoluteNameOrOrigin
+E               dns.name.NeedAbsoluteNameOrOrigin: An attempt was made to convert a non-absolute name to
+E                   wire when there was also a non-absolute (or missing) origin.
+
+dns/name.py:761: NeedAbsoluteNameOrOrigin
+
+The above exception was the direct cause of the following exception:
+
+self = <tests.test_svcb.SVCBTestCase testMethod=test_svcb_wire>
+
+--
+exc_type = <class 'dns.name.NeedAbsoluteNameOrOrigin'>
+exc_val = NeedAbsoluteNameOrOrigin('An attempt was made to convert a non-absolute name to\n    wire when there was also a non-absolute (or missing) origin.')
+exc_tb = <traceback object at 0x7b2305621800>
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if exc_type is not None and not isinstance(exc_val, self.exception_class):
+>           raise self.exception_class(str(exc_val)) from exc_val
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 23s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py (lines 350-400)
+
+<details>
+<summary>51 lines</summary>
+
+```
+350.     def to_wire(
+351.         self,
+352.         file: Any | None = None,
+353.         compress: dns.name.CompressType | None = None,
+354.         origin: dns.name.Name | None = None,
+355.         canonicalize: bool = False,
+356.     ) -> bytes | None:
+357.         """Convert an rdata to wire format.
+358. 
+359.         :returns: Wire-format bytes if no output file was specified, or ``None``
+360.             if a file was provided.
+361.         :rtype: bytes or ``None``
+362.         """
+363. 
+364.         if file:
+365.             # We call _to_wire() and then return None explicitly instead of
+366.             # of just returning the None from _to_wire() as mypy's func-returns-value
+367.             # unhelpfully errors out with "error: "_to_wire" of "Rdata" does not return
+368.             # a value (it only ever returns None)"
+369.             self._to_wire(file, compress, origin, canonicalize)
+370.             return None
+371.         else:
+372.             f = io.BytesIO()
+373.             self._to_wire(f, compress, origin, canonicalize)
+374.             return f.getvalue()
+375. 
+376.     def to_generic(self, origin: dns.name.Name | None = None) -> "GenericRdata":
+377.         """Create a :py:class:`dns.rdata.GenericRdata` equivalent of this rdata.
+378. 
+379.         :rtype: :py:class:`dns.rdata.GenericRdata`
+380.         """
+381.         wire = self.to_wire(origin=origin)
+382.         assert wire is not None  # for type checkers
+383.         return GenericRdata(self.rdclass, self.rdtype, wire)
+384. 
+385.     def to_digestable(self, origin: dns.name.Name | None = None) -> bytes:
+386.         """Convert rdata to a format suitable for digesting in hashes.  This
+387.         is also the DNSSEC canonical form.
+388. 
+389.         :rtype: bytes
+390.         """
+391.         wire = self.to_wire(origin=origin, canonicalize=True)
+392.         assert wire is not None  # for mypy
+393.         return wire
+394. 
+395.     def __repr__(self):
+396.         covers = self.covers()
+397.         if covers == dns.rdatatype.NONE:
+398.             ctext = ""
+399.         else:
+400.             ctext = "(" + dns.rdatatype.to_text(covers) + ")"
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 27s</sub>
+
+### 💬 Copilot
+
+Now let me check the line in the test that constructs the rdata from text and then tries `to_wire`. Let me look at the failing line more carefully:
+
+---
+
+<sub>⏱️ 3m 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py (lines 920-960)
+
+<details>
+<summary>41 lines</summary>
+
+```
+920.                 #
+921.                 # Known type using the generic syntax.  Extract the
+922.                 # wire form from the generic syntax, and then run
+923.                 # from_wire on it.
+924.                 #
+925.                 grdata = GenericRdata.from_text(
+926.                     rdclass, rdtype, tok, origin, relativize, relativize_to
+927.                 )
+928.                 rdata = from_wire(
+929.                     rdclass, rdtype, grdata.data, 0, len(grdata.data), origin
+930.                 )
+931.                 #
+932.                 # If this comparison isn't equal, then there must have been
+933.                 # compressed names in the wire format, which is an error,
+934.                 # there being no reasonable context to decompress with.
+935.                 #
+936.                 rwire = rdata.to_wire()
+937.                 if rwire != grdata.data:
+938.                     raise dns.exception.SyntaxError(
+939.                         "compressed data in "
+940.                         "generic syntax form "
+941.                         "of known rdatatype"
+942.                     )
+943.         if rdata is None:
+944.             rdata = cls.from_text(
+945.                 rdclass, rdtype, tok, origin, relativize, relativize_to
+946.             )
+947.         token = tok.get_eol_as_token()
+948.         if token.comment is not None:
+949.             object.__setattr__(rdata, "rdcomment", token.comment)
+950.         return rdata
+951. 
+952. 
+953. def from_wire_parser(
+954.     rdclass: dns.rdataclass.RdataClass | str,
+955.     rdtype: dns.rdatatype.RdataType | str,
+956.     parser: dns.wire.Parser,
+957.     origin: dns.name.Name | None = None,
+958. ) -> Rdata:
+959.     """Build an rdata object from wire format
+960.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 39s</sub>
+
+### ✅ `grep`
+
+**^def from_wire**
+
+"^def from_wire" (dns/rdata.py)
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py:953:def from_wire_parser(
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py:989:def from_wire(
+```
+
+
+---
+
+<sub>⏱️ 3m 42s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py (lines 989-1030)
+
+<details>
+<summary>42 lines</summary>
+
+```
+989. def from_wire(
+990.     rdclass: dns.rdataclass.RdataClass | str,
+991.     rdtype: dns.rdatatype.RdataType | str,
+992.     wire: bytes,
+993.     current: int,
+994.     rdlen: int,
+995.     origin: dns.name.Name | None = None,
+996. ) -> Rdata:
+997.     """Build an rdata object from wire format
+998. 
+999.     This function attempts to dynamically load a class which
+1000.     implements the specified rdata class and type.  If there is no
+1001.     class-and-type-specific implementation, the GenericRdata class
+1002.     is used.
+1003. 
+1004.     Once a class is chosen, its from_wire() class method is called
+1005.     with the parameters to this function.
+1006. 
+1007.     :param rdclass: The rdata class.
+1008.     :type rdclass: :py:class:`dns.rdataclass.RdataClass` or ``str``
+1009.     :param rdtype: The rdata type.
+1010.     :type rdtype: :py:class:`dns.rdatatype.RdataType` or ``str``
+1011.     :param wire: The wire-format message.
+1012.     :type wire: bytes
+1013.     :param current: The offset of the start of the rdata in *wire*.
+1014.     :type current: int
+1015.     :param rdlen: The length of the rdata in wire format.
+1016.     :type rdlen: int
+1017.     :param origin: If not ``None``, names will be relativized to this origin.
+1018.     :type origin: :py:class:`dns.name.Name` or ``None``
+1019.     :returns: An instance of the chosen :py:class:`Rdata` subclass.
+1020.     :rtype: :py:class:`Rdata`
+1021.     """
+1022.     parser = dns.wire.Parser(wire, current)
+1023.     with parser.restrict_to(rdlen):
+1024.         return from_wire_parser(rdclass, rdtype, parser, origin)
+1025. 
+1026. 
+1027. class RdatatypeExists(dns.exception.DNSException):
+1028.     """DNS rdatatype already exists."""
+1029. 
+1030.     supp_kwargs = {"rdclass", "rdtype"}
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 49s</sub>
+
+### ✅ `grep`
+
+**def get_name**
+
+"def get_name" (dns/wire.py)
+
+```
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/wire.py:9:    def get_name(self, origin: dns.name.Name | None = None) -> dns.name.Name:
+```
+
+
+---
+
+<sub>⏱️ 3m 53s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/wire.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/wire.py (lines 9-30)
+
+<details>
+<summary>6 lines</summary>
+
+```
+9.     def get_name(self, origin: dns.name.Name | None = None) -> dns.name.Name:
+10.         name = dns.name.from_wire_parser(self)
+11.         if origin:
+12.             name = name.relativize(origin)
+13.         return name
+14.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 3s</sub>
+
+### 💬 Copilot
+
+There it is. When `origin=dns.name.root`, `get_name` relativizes names against root. So `.` (root) becomes `@` (relative). Then `to_wire()` with no origin fails because the name is relative.
+
+Now I understand all three bugs are caused by the same root change: `from_text` line 901-903 setting `origin=dns.name.root` when parsing from a string. The fix is to revert this behavior to `origin=None`.
+
+---
+
+<sub>⏱️ 4m 3s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py
+
+```
+File /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/rdata.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 4m 9s</sub>
+
+### 💬 Copilot
+
+Now fix the `find_rdataset` wrapping issue in zone.py:
+
+---
+
+<sub>⏱️ 4m 9s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py.**
+
+/tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py
+
+```
+File /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo/dns/zone.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 4m 19s</sub>
+
+### 💬 Copilot
+
+Now run all the tests:
+
+---
+
+<sub>⏱️ 4m 22s</sub>
+
+### ✅ `bash`
+
+**Run all tests after fix**
+
+$ docker exec bugbash-92ca2de7 bash -c "cd /repo && python3 -m pytest tests/test_generate.py::GenerateTestCase::testGenerate1 tests/test_generate.py::GenerateTestCase::testGenerate2 tests/test_generate.py::GenerateTestCase::testGenerate3 tests/test_generate.py::GenerateTestCase::testGenerate4 tests/test_generate.py::GenerateTestCase::testGenerate6 tests/test_generate.py::GenerateTestCase::testGenerate7 tests/test_generate.py::GenerateTestCase::testGenerate8 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas2 tests/test_generate.py::GenerateTestCase::testIterateAllRdatas3 tests/test_rdata.py::RdataTestCase::test_covered_repr tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_strict tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_unstrict tests/test_rdata.py::RdataTestCase::test_relative_vs_relative_compare_strict tests/test_rdata.py::RdataTestCase::test_unicode_idna2003_in_rdata tests/test_rdata.py::RdataTestCase::test_unicode_idna2008_in_rdata tests/test_svcb.py::SVCBTestCase::test_svcb_wire tests/test_transaction.py::test_zone_basic[Zone0] tests/test_transaction.py::test_zone_basic[Zone1] tests/test_transaction.py::test_zone_transaction_layer[Zone0] tests/test_transaction.py::test_zone_transaction_layer[Zone1] tests/test_zone.py::ZoneTestCase::testIterateAllRdatas tests/test_zone.py::ZoneTestCase::testNodeGetSetDel tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 tests/test_zone.py::ZoneTestCase::testReplaceRdataset2 -xvs 2>&1 | tail -30"
+
+<details>
+<summary>29 lines</summary>
+
+```
+configfile: pyproject.toml
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 24 items
+
+tests/test_generate.py::GenerateTestCase::testGenerate1 PASSED
+tests/test_generate.py::GenerateTestCase::testGenerate2 PASSED
+tests/test_generate.py::GenerateTestCase::testGenerate3 PASSED
+tests/test_generate.py::GenerateTestCase::testGenerate4 PASSED
+tests/test_generate.py::GenerateTestCase::testGenerate6 PASSED
+tests/test_generate.py::GenerateTestCase::testGenerate7 PASSED
+tests/test_generate.py::GenerateTestCase::testGenerate8 PASSED
+tests/test_generate.py::GenerateTestCase::testIterateAllRdatas2 PASSED
+tests/test_generate.py::GenerateTestCase::testIterateAllRdatas3 PASSED
+tests/test_rdata.py::RdataTestCase::test_covered_repr PASSED
+tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_strict PASSED
+tests/test_rdata.py::RdataTestCase::test_relative_vs_absolute_compare_unstrict PASSED
+tests/test_rdata.py::RdataTestCase::test_relative_vs_relative_compare_strict PASSED
+tests/test_rdata.py::RdataTestCase::test_unicode_idna2003_in_rdata PASSED
+tests/test_rdata.py::RdataTestCase::test_unicode_idna2008_in_rdata PASSED
+tests/test_svcb.py::SVCBTestCase::test_svcb_wire PASSED
+tests/test_transaction.py::test_zone_basic[Zone0] PASSED
+tests/test_transaction.py::test_zone_basic[Zone1] PASSED
+tests/test_transaction.py::test_zone_transaction_layer[Zone0] PASSED
+tests/test_transaction.py::test_zone_transaction_layer[Zone1] PASSED
+tests/test_zone.py::ZoneTestCase::testIterateAllRdatas PASSED
+tests/test_zone.py::ZoneTestCase::testNodeGetSetDel PASSED
+tests/test_zone.py::ZoneTestCase::testReplaceRdataset1 PASSED
+tests/test_zone.py::ZoneTestCase::testReplaceRdataset2 PASSED
+
+============================== 24 passed in 0.32s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 27s</sub>
+
+### 💬 Copilot
+
+All 24 tests pass. Let me output the final patch:
+
+---
+
+<sub>⏱️ 4m 27s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__dnspython__rdata-default-origin__api-contract__6ea66b12_claude-opus-4.6_7f1eraq3/repo && git diff
+
+<details>
+<summary>39 lines</summary>
+
+```diff
+diff --git a/dns/rdata.py b/dns/rdata.py
+index 20e3a3f..179725c 100644
+--- a/dns/rdata.py
++++ b/dns/rdata.py
+@@ -894,16 +894,8 @@ def from_text(
+     """
+     if isinstance(tok, str):
+         tok = dns.tokenizer.Tokenizer(tok, idna_codec=idna_codec)
+-        # When parsing from a plain string (standalone use), default to
+-        # dns.name.root so relative names behave consistently with
+-        # dns.name.from_text().  We set relativize=False to avoid
+-        # unintended relativization against root.
+-        if origin is _USE_DEFAULT_ORIGIN:
+-            origin = dns.name.root
+-            relativize = False
+-    else:
+-        if origin is _USE_DEFAULT_ORIGIN:
+-            origin = None
++    if origin is _USE_DEFAULT_ORIGIN:
++        origin = None
+     if not isinstance(tok, dns.tokenizer.Tokenizer):
+         raise ValueError("tok must be a string or a Tokenizer")
+     rdclass = dns.rdataclass.RdataClass.make(rdclass)
+diff --git a/dns/zone.py b/dns/zone.py
+index 03884ed..cf5e26f 100644
+--- a/dns/zone.py
++++ b/dns/zone.py
+@@ -360,10 +360,7 @@ class Zone(dns.transaction.TransactionManager):
+         rdtype = dns.rdatatype.RdataType.make(rdtype)
+         covers = dns.rdatatype.RdataType.make(covers)
+         node = self.find_node(name, create)
+-        rdataset = node.find_rdataset(self.rdclass, rdtype, covers, create)
+-        if create:
+-            return rdataset
+-        return dns.rdataset.ImmutableRdataset(rdataset)
++        return node.find_rdataset(self.rdclass, rdtype, covers, create)
+ 
+     def get_rdataset(
+         self,
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 33s</sub>
+
+### 💬 Copilot
+
+Two bugs fixed:
+
+1. **`dns/rdata.py`**: `from_text()` incorrectly defaulted `origin=dns.name.root` when parsing from a string, causing relative names to become absolute (adding trailing dots) and breaking SVCB wire round-tripping. Fixed by always defaulting to `origin=None`.
+
+2. **`dns/zone.py`**: `find_rdataset()` wrapped results in `ImmutableRdataset` when `create=False`, breaking object identity after `replace_rdataset()`. Fixed by returning the rdataset directly from the node.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

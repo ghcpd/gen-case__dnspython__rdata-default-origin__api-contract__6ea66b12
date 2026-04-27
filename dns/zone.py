@@ -360,10 +360,7 @@ class Zone(dns.transaction.TransactionManager):
         rdtype = dns.rdatatype.RdataType.make(rdtype)
         covers = dns.rdatatype.RdataType.make(covers)
         node = self.find_node(name, create)
-        rdataset = node.find_rdataset(self.rdclass, rdtype, covers, create)
-        if create:
-            return rdataset
-        return dns.rdataset.ImmutableRdataset(rdataset)
+        return node.find_rdataset(self.rdclass, rdtype, covers, create)
 
     def get_rdataset(
         self,
